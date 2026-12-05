@@ -15,6 +15,8 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: postgresql://user:password@db:5432/mydatabase
+      BETTER_AUTH_SECRET: Z87uQohSRSxXNOsYVmeO0ylVSa8zwD27
+      BETTER_AUTH_URL: http://localhost:3000
     container_name: api
     ports:
       - "3000:3000"
