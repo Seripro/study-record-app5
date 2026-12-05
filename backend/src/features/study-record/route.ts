@@ -1,12 +1,16 @@
 import { Hono } from "hono";
 import { db } from "../../db/client.js";
 import { records } from "../../db/schema.js";
+import { sessionMiddleware, type Env } from "../../session-middleware.js";
 
-const recordRoute = new Hono();
+const recordRoute = new Hono<Env>();
+
+recordRoute.use("*", sessionMiddleware);
 
 recordRoute.get("/records", async (c) => {
   const allRecords = await db.query.records.findMany({
     orderBy: (records, { asc }) => [asc(records.id)],
+    where: (records, { eq }) => eq(records.userId, c.get("user").id),
   });
   return c.json(allRecords);
 });
@@ -21,6 +25,7 @@ recordRoute.post("/records", async (c) => {
   const insertedRows = await db
     .insert(records)
     .values({
+      userId: c.get("user").id,
       title,
       time,
     })
